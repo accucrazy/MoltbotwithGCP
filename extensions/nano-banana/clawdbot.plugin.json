@@ -1,0 +1,13 @@
+{
+  "id": "nano-banana",
+  "name": "Nano Banana Image Generation",
+  "description": "Generate and edit images using Google's Nano Banana (Gemini Image models)",
+  "version": "2026.1.28",
+  "entry": "./index.ts",
+  "configSchema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+  }
+}
+

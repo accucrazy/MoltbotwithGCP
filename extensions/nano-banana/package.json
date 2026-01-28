@@ -1,0 +1,21 @@
+{
+  "name": "@moltbot/nano-banana",
+  "version": "2026.1.28",
+  "type": "module",
+  "description": "Nano Banana image generation/editing tool using Gemini Image models",
+  "clawdbot": {
+    "extensions": [
+      "./index.ts"
+    ]
+  },
+  "dependencies": {
+    "@google/generative-ai": "^0.21.0"
+  },
+  "devDependencies": {
+    "clawdbot": "workspace:*"
+  },
+  "peerDependencies": {
+    "clawdbot": ">=2026.1.26"
+  }
+}
+

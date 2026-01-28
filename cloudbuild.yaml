@@ -1,0 +1,57 @@
+# Clawdbot Cloud Build configuration for Google Cloud Run
+# Usage: gcloud builds submit --config=cloudbuild.yaml --substitutions=_GEMINI_API_KEY="your-key"
+
+steps:
+  # Build the Docker image
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'build'
+      - '-t'
+      - '${_GCP_REGION}-docker.pkg.dev/${_GCP_PROJECT_ID}/${_AR_REPO_NAME}/${_SERVICE_NAME}:${_TAG}'
+      - '-f'
+      - 'Dockerfile.cloudrun'
+      - '.'
+
+  # Push the Docker image to Artifact Registry
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'push'
+      - '${_GCP_REGION}-docker.pkg.dev/${_GCP_PROJECT_ID}/${_AR_REPO_NAME}/${_SERVICE_NAME}:${_TAG}'
+
+  # Deploy to Cloud Run
+  - name: 'gcr.io/cloud-builders/gcloud'
+    args:
+      - 'run'
+      - 'deploy'
+      - '${_SERVICE_NAME}'
+      - '--image'
+      - '${_GCP_REGION}-docker.pkg.dev/${_GCP_PROJECT_ID}/${_AR_REPO_NAME}/${_SERVICE_NAME}:${_TAG}'
+      - '--region=${_GCP_REGION}'
+      - '--platform=managed'
+      - '--allow-unauthenticated'
+      - '--memory=2Gi'
+      - '--cpu=1'
+      - '--min-instances=${_MIN_INSTANCES}'
+      - '--max-instances=${_MAX_INSTANCES}'
+      - '--set-env-vars=GEMINI_API_KEY=${_GEMINI_API_KEY}'
+      - '--set-secrets=GOOGLE_CHAT_SERVICE_ACCOUNT_FILE=clawdbot-googlechat-sa:latest'
+      - '--port=8080'
+
+images:
+  - '${_GCP_REGION}-docker.pkg.dev/${_GCP_PROJECT_ID}/${_AR_REPO_NAME}/${_SERVICE_NAME}:${_TAG}'
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+
+substitutions:
+  # REQUIRED: Update these values for your project
+  _GCP_PROJECT_ID: YOUR_PROJECT_ID
+  _GCP_REGION: asia-east1
+  _AR_REPO_NAME: clawdbot-repo
+  _SERVICE_NAME: clawdbot
+  _TAG: v1
+  _MIN_INSTANCES: '1'
+  _MAX_INSTANCES: '3'
+  # Pass via --substitutions flag: _GEMINI_API_KEY
+  _GEMINI_API_KEY: ''
+
